@@ -387,7 +387,7 @@ fn foreground_job_from_members(
                     .flatten();
             ForegroundProcess {
                 pid: member.pid,
-                name: member.comm,
+                name: resolve_nc_alias(member.pid, member.comm),
                 argv0: None,
                 cmdline: argv.as_ref().map(|parts| parts.join(" ")),
                 argv,
@@ -630,6 +630,21 @@ fn live_process_group_member(process_group_id: u32, pid: u32) -> Option<ProcGrou
     (pgrp > 0 && pgrp as u32 == process_group_id).then_some(ProcGroupMember { pid, comm, state })
 }
 
+fn resolve_nc_alias(pid: u32, name: String) -> String {
+    // Linux comm uses the symlink name. Check the executable only for nc, which
+    // can be either Nanocode's symlink or a separate netcat binary.
+    if name == "nc"
+        && std::fs::read_link(format!("/proc/{pid}/exe"))
+            .ok()
+            .as_deref()
+            .and_then(std::path::Path::file_name)
+            .is_some_and(|name| name == "nanocode")
+    {
+        return "nanocode".into();
+    }
+    name
+}
+
 pub fn foreground_group_leader_job(process_group_id: u32) -> Option<ForegroundJob> {
     let (pgrp, name, state) = process_pgrp_comm_and_state(process_group_id)?;
     if pgrp as u32 != process_group_id {
@@ -643,7 +658,7 @@ pub fn foreground_group_leader_job(process_group_id: u32) -> Option<ForegroundJo
         process_group_id,
         processes: vec![ForegroundProcess {
             pid: process_group_id,
-            name,
+            name: resolve_nc_alias(process_group_id, name),
             argv0: None,
             cmdline: argv.as_ref().map(|parts| parts.join(" ")),
             argv,
