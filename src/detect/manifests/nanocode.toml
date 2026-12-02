@@ -1,0 +1,45 @@
+id = "nanocode"
+version = "2026.12.02.1"
+min_engine_version = 1
+updated_at = "2026-12-02T00:00:00Z"
+
+# Nanocode 0.7.0 draws the turn indicator just above the composer. A connected
+# session has an eight-hex-digit session suffix in the model footer.
+[[rules]]
+id = "turn_in_progress"
+state = "working"
+priority = 300
+region = "bottom_non_empty_lines(5)"
+visible_working = true
+line_regex = ['^\s*[⠁-⣿]\s+(Working \(|interrupting…)']
+
+[[rules]]
+id = "startup_failed"
+state = "blocked"
+priority = 250
+region = "whole_recent"
+visible_blocker = true
+all = [
+  { line_regex = ['^\s*✗ failed to start agent:'] },
+  { regex = ['(?:^|\n)\s*(?:Antigravity|Claude|Codex)\s+[^\n]+ · /[^\n]*\s*\z'] },
+]
+not = [{ regex = [' · [0-9a-f]{8} · /[^\n]*\s*\z'] }]
+
+[[rules]]
+id = "ready_composer"
+state = "idle"
+priority = 200
+region = "bottom_non_empty_lines(6)"
+visible_idle = true
+all = [
+  { line_regex = ['^\s*F1 for keys'] },
+  { line_regex = ['^\s*›(?:\s|$)'] },
+  { line_regex = ['^\s*(?:Antigravity|Claude|Codex)\s+.+ · [0-9a-f]{8}(?: · |$)'] },
+]
+
+[[rules]]
+id = "unconfirmed_composer"
+state = "unknown"
+priority = 100
+region = "bottom_non_empty_lines(1)"
+regex = ['(?s)\A.*\z']

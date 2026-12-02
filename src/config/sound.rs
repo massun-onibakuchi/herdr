@@ -146,7 +146,7 @@ impl AgentSoundOverrides {
             Some(Agent::Letta) => self.letta,
             Some(Agent::Maki) => self.maki,
             Some(Agent::Muse) => self.muse,
-            None => AgentSoundSetting::Default,
+            Some(Agent::Nanocode) | None => AgentSoundSetting::Default,
         }
     }
 }

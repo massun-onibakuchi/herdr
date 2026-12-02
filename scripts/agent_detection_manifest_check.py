@@ -58,7 +58,12 @@ MAX_MATCHER_CHARS = 512
 # version, published sha256). Remove an entry once the bundled manifest ships.
 STAGED_PUBLISHED_MANIFESTS: dict[str, tuple[str, str, str]] = {}
 
-UNPUBLISHED_BUNDLED_MANIFESTS: dict[str, tuple[str, str]] = {}
+UNPUBLISHED_BUNDLED_MANIFESTS: dict[str, tuple[str, str]] = {
+    "nanocode": (
+        "2026.12.02.1",
+        "d1721fcd760baf18d3181af1493376384189ebab573e9573aee9e7e34b7fcac3",
+    ),
+}
 
 
 def parse_args() -> argparse.Namespace:
